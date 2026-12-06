@@ -1,0 +1,1 @@
+ضع صور المشروع الأصلية هنا مع الحفاظ على المسارات المكتوبة في config/restaurant.js وبيانات المنتجات. المسارات الحالية تشمل images/logo.jpg وimages/hero-burger.png وimages/meals/ وimages/drinks/ وimages/burgers/ وimages/offers/.

@@ -1,0 +1,14 @@
+name = "restaurant-menu-system"
+main = "backend/worker.js"
+compatibility_date = "2026-12-05"
+
+[assets]
+directory = "."
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "restaurant-menu-db"
+database_id = "0bc48a25-92b0-4ce4-ba71-4eccddae1bcd"
+migrations_dir = "backend/migrations"

@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <script src="config/restaurant.js"></script>
+    <!-- Google Analytics: configured from config/restaurant.js -->
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        const gaId = window.RESTAURANT_CONFIG?.restaurant?.googleAnalyticsId;
+        if (gaId) {
+            const gaScript = document.createElement('script');
+            gaScript.async = true;
+            gaScript.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`;
+            document.head.appendChild(gaScript);
+            gtag('config', gaId);
+        }
+    </script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#7C0434">
+    <meta name="description" content="منيو مولانا برغر الإلكتروني - البرغر والوجبات والمشروبات المميزة والمشروبات.">
+
+    <title>مولانا برغر | MAWLANA BURGER</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<header class="menu-header">
+    <div class="brand">
+        <img src="images/logo.jpg" alt="مولانا برغر" class="brand-logo" data-restaurant-logo>
+        <div class="brand-text">
+            <h1 data-restaurant-name>مولانا برغر</h1>
+            <span data-restaurant-english-name>MAWLANA BURGER</span>
+        </div>
+    </div>
+
+    <div class="header-badge">
+        <span class="badge-dot"></span>
+        <span data-restaurant-tagline>طعم يستحق التجربة</span>
+    </div>
+</header>
+
+<section class="hero">
+    <div class="hero-content">
+        <span class="hero-small-title">MAWLANA BURGER</span>
+        <h2>البرغر...<br><strong>على أصوله</strong></h2>
+        <p>
+            لحم طازج، خبز شهي، ومكونات مختارة بعناية
+            لتعيش تجربة برغر مختلفة.
+        </p>
+    </div>
+
+    <div class="hero-image">
+        <div class="hero-glow"></div>
+        <img src="images/hero-burger.png" alt="Mawlana Burger">
+    </div>
+
+    <div class="hero-decoration">MAWLANA</div>
+</section>
+
+<!-- العروض أولاً عند فتح المنيو من منصة علي بابا -->
+<nav class="categories">
+    <a href="#offers" class="category active">
+        <span class="category-icon">🔥</span>
+        <span>العروض</span>
+    </a>
+    <a href="#burgers" class="category">
+        <span class="category-icon">🍔</span>
+        <span>البرغر</span>
+    </a>
+    <a href="#meals" class="category">
+        <span class="category-icon">🍟</span>
+        <span>الوجبات</span>
+    </a>
+    <a href="#sides" class="category">
+        <span class="category-icon">🥤</span>
+        <span>المشروبات المميزة</span>
+    </a>
+    <a href="#drinks" class="category">
+        <span class="category-icon">🥤</span>
+        <span>المشروبات</span>
+    </a>
+</nav>
+
+<main class="menu-container">
+
+    <section class="menu-section" id="offers">
+        <div class="section-heading">
+            <div>
+                <span class="section-kicker">SPECIAL OFFERS</span>
+                <h2>العروض والحزم الحصرية</h2>
+            </div>
+            <span class="section-number">00</span>
+        </div>
+        <div class="products-grid" id="offersGrid"></div>
+    </section>
+
+    <section class="menu-section" id="burgers">
+        <div class="section-heading">
+            <div>
+                <span class="section-kicker">OUR SPECIAL BURGERS</span>
+                <h2>البرغر</h2>
+            </div>
+            <span class="section-number">01</span>
+        </div>
+        <div class="products-grid" id="burgersGrid"></div>
+    </section>
+
+    <section class="menu-section" id="meals">
+        <div class="section-heading">
+            <div>
+                <span class="section-kicker">COMPLETE MEALS</span>
+                <h2>الوجبات</h2>
+            </div>
+            <span class="section-number">02</span>
+        </div>
+        <div class="products-grid" id="mealsGrid"></div>
+    </section>
+
+    <section class="menu-section" id="sides">
+        <div class="section-heading">
+            <div>
+                <span class="section-kicker">OUR SPECIAL DRINKS</span>
+                <h2>المشروبات المميزة</h2>
+            </div>
+            <span class="section-number">03</span>
+        </div>
+
+        <!-- التصميم القديم للمشروبات المميزة -->
+        <div class="small-products-grid" id="specialDrinksGrid"></div>
+    </section>
+
+    <section class="menu-section" id="drinks">
+        <div class="section-heading">
+            <div>
+                <span class="section-kicker">FRESH DRINKS</span>
+                <h2>المشروبات</h2>
+            </div>
+            <span class="section-number">04</span>
+        </div>
+
+        <!-- التصميم الأصلي للمشروبات العادية -->
+        <div class="drinks-grid" id="drinksGrid"></div>
+    </section>
+
+</main>
+
+<button class="floating-cart" id="floatingCart" type="button" aria-label="فتح سلة الطلب">
+    <span class="cart-icon">🛒</span>
+    <div class="cart-button-text">
+        <span>طلبك</span>
+        <small id="cartCount">0 أصناف</small>
+    </div>
+    <span class="cart-count-badge" id="cartBadge">0</span>
+</button>
+
+<div class="cart-overlay" id="cartOverlay" aria-hidden="true">
+    <div class="cart-panel" id="cartPanel">
+
+        <div class="cart-header">
+            <div>
+                <span class="cart-title-icon">🛒</span>
+                <div>
+                    <h2>طلبك</h2>
+                    <p>راجع طلبك قبل الإرسال</p>
+                </div>
+            </div>
+            <button class="close-cart" id="closeCart" type="button" aria-label="إغلاق السلة">✕</button>
+        </div>
+
+        <div class="order-review-section">
+            <div class="order-review-header">
+                <div class="order-review-icon">🛒</div>
+                <div>
+                    <h3>مراجعة الطلب</h3>
+                    <p>راجع الأصناف والكميات قبل إتمام الطلب</p>
+                </div>
+            </div>
+            <div class="cart-items" id="cartItems"></div>
+            <div class="cart-empty" id="cartEmpty">
+                <div class="cart-empty-icon">🛒</div>
+                <h3>سلة الطلب فارغة</h3>
+                <p>لم تقم بإضافة أي صنف بعد</p>
+                <span>اختر ما تشتهيه من القائمة وأضفه إلى طلبك</span>
+            </div>
+        </div>
+
+        <div class="customer-form" id="customerForm">
+            <h3>بيانات الطلب</h3>
+
+            <div class="form-group">
+                <label for="customerName">👤 الاسم</label>
+                <input type="text" id="customerName" placeholder="اكتب اسمك" autocomplete="name">
+            </div>
+
+            <!-- يظهر في وضع الطلب المباشر داخل المطعم -->
+            <div class="form-group" id="tableNumberGroup" style="display: none;">
+                <label for="customerTable">🪑 رقم الطاولة</label>
+                <input type="text" id="customerTable" placeholder="مثال: الطاولة رقم 5">
+            </div>
+
+            <!-- تظهر حقول التوصيل عند فتح المنيو عبر علي بابا: ?source=alibaba -->
+            <div id="alibabaDeliveryFields" style="display: none;">
+                <div class="form-group">
+                    <label for="customerPhone">📱 رقم الهاتف</label>
+                    <input type="tel" id="customerPhone" placeholder="مثال: 09XXXXXXXX" autocomplete="tel">
+                </div>
+                <div class="form-group">
+                    <label for="customerAddress">📍 العنوان</label>
+                    <input type="text" id="customerAddress" placeholder="اكتب عنوان التوصيل" autocomplete="street-address">
+                </div>
+                <div class="form-group">
+                    <button type="button" id="getLocationBtn" class="location-btn" style="width: 100%; padding: 10px; background: #f0f0f0; border: 1px dashed #ccc; border-radius: 8px; cursor: pointer;">
+                        📍 تحديد الموقع الجغرافي الحالي
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="customerNotes">📝 ملاحظات على الطلب</label>
+                <textarea id="customerNotes" placeholder="مثال: بدون بصل، صوص إضافي..."></textarea>
+            </div>
+        </div>
+
+        <div class="cart-footer">
+            <div class="cart-summary-breakdown" style="width: 100%; margin-bottom: 10px; font-size: 14px;">
+                <div id="cartSubtotalRow" style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                    <span>قيمة المنتجات:</span>
+                    <span id="cartSubtotal">0 ل.س</span>
+                </div>
+                <div id="deliveryFeeRow" style="display: none; justify-content: space-between; margin-bottom: 5px;">
+                    <span>رسوم التوصيل:</span>
+                    <span id="cartDeliveryFee">0 ل.س</span>
+                </div>
+                <div id="alibabaFeeRow" style="display: none; justify-content: space-between; margin-bottom: 5px;">
+                    <span>رسوم خدمة علي بابا:</span>
+                    <span id="cartAlibabaFee">0 ل.س</span>
+                </div>
+            </div>
+
+            <div class="cart-total" style="border-top: 1px solid #eee; padding-top: 8px; width: 100%; display: flex; justify-content: space-between;">
+                <span>الإجمالي النهائي</span>
+                <strong id="cartTotal">0 ل.س</strong>
+            </div>
+
+            <button class="whatsapp-order-btn" id="whatsappOrder" type="button" style="width: 100%; margin-top: 10px;">
+                <span>🧾</span>
+                مراجعة الفاتورة والمتابعة
+            </button>
+        </div>
+    </div>
+</div>
+
+<footer class="menu-footer">
+    <div class="footer-brand">
+        <img src="images/logo.jpg" alt="مولانا برغر" data-restaurant-logo>
+        <div>
+            <strong data-restaurant-name>مولانا برغر</strong>
+            <span>MAWLANA BURGER</span>
+            <span>© MAWLANA BURGER 🤍</span>
+        </div>
+    </div>
+
+    <p>
+        رقم التوصيل واتساب:
+        <a href="https://wa.me/963980517535" target="_blank" rel="noopener noreferrer" data-footer-delivery>+963980517535</a>
+    </p>
+    <p>
+        للتواصل مع الإدارة عبر واتساب:
+        <a href="https://wa.me/971545685441" target="_blank" rel="noopener noreferrer" data-footer-admin>+971545685441</a>
+    </p>
+    <span class="footer-copy">شكراً لاختياركم مولانا 🤍</span>
+</footer>
+
+
+
+<script src="cart.js"></script>
+
+</body>
+</html>

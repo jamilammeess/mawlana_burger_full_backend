@@ -1,0 +1,98 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#7C0434">
+  <title>تسجيل دخول الإدارة</title>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body class="login-page">
+
+  <main class="login-card">
+    <div class="login-mark">🍔</div>
+
+    <h1>لوحة إدارة المطعم</h1>
+    <p>سجّل الدخول لإدارة المنيو والإعدادات</p>
+
+    <form id="loginForm">
+      <label>
+        اسم المستخدم
+        <input
+          id="username"
+          name="username"
+          autocomplete="username"
+          required
+        >
+      </label>
+
+      <label>
+        كلمة المرور
+        <input
+          id="password"
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          required
+        >
+      </label>
+
+      <button type="submit" id="loginButton">
+        تسجيل الدخول
+      </button>
+
+      <p class="form-message" id="loginMessage" role="alert"></p>
+    </form>
+
+    <a class="back-link" href="../index.html">
+      العودة إلى المنيو
+    </a>
+  </main>
+
+  <script>
+    const API_BASE = "";
+
+    const form = document.getElementById("loginForm");
+    const message = document.getElementById("loginMessage");
+    const button = document.getElementById("loginButton");
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+
+      message.textContent = "";
+      button.disabled = true;
+      button.textContent = "جارٍ التحقق...";
+
+      try {
+        const response = await fetch(`${API_BASE}/api/auth/login`, {
+          method: "POST",
+          credentials: "same-origin",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            username: form.username.value.trim(),
+            password: form.password.value
+          })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          throw new Error(data.message || "تعذر تسجيل الدخول.");
+        }
+
+        location.replace("index.html");
+
+      } catch (error) {
+        message.textContent = error.message || "حدث خطأ أثناء تسجيل الدخول.";
+      } finally {
+        button.disabled = false;
+        button.textContent = "تسجيل الدخول";
+      }
+    });
+  </script>
+
+</body>
+</html>
