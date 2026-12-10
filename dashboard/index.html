@@ -1,71 +1,780 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
+
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#7C0434"><title>إدارة المطعم</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#7C0434">
+
+  <title>إدارة المطعم | مولانا برغر</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+
   <link rel="stylesheet" href="dashboard.css">
 </head>
+
 <body class="admin-page">
-  <header class="admin-topbar"><div><strong>لوحة الإدارة</strong><span>إدارة المنيو الإلكتروني</span></div><div class="top-actions"><a href="../index.html" target="_blank">عرض المنيو</a><button id="logoutButton" class="button-light">تسجيل الخروج</button></div></header>
+
+  <!-- =========================
+         TOP HEADER
+    ========================== -->
+
+  <header class="admin-topbar">
+
+    <div class="brand-area">
+
+      <div class="brand-icon">🍔</div>
+
+      <div class="brand-info">
+        <strong>مولانا برغر</strong>
+        <span>نظام إدارة المطعم</span>
+      </div>
+
+    </div>
+
+    <div class="top-actions">
+
+      <div class="admin-status">
+        <span class="status-indicator"></span>
+        النظام يعمل
+      </div>
+
+      <a href="../index.html" target="_blank" class="menu-link">
+        <span>↗</span>
+        عرض المنيو
+      </a>
+
+      <button id="logoutButton" class="button-light logout-button">
+        <span>⇥</span>
+        تسجيل الخروج
+      </button>
+
+    </div>
+
+  </header>
+
+
+  <!-- =========================
+         ADMIN LAYOUT
+    ========================== -->
+
   <div class="admin-layout">
+
+    <!-- SIDEBAR -->
+
     <aside class="admin-sidebar">
-      <button class="nav-button active" data-view="products">🍔 المنتجات</button>
-      <button class="nav-button" data-view="categories">📂 الأقسام</button>
-      <button class="nav-button" data-view="settings">⚙️ إعدادات المطعم</button>
+
+      <div class="sidebar-heading">
+        <span class="sidebar-label">القائمة الرئيسية</span>
+      </div>
+
+      <nav class="sidebar-navigation">
+
+        <button class="nav-button active" data-view="products">
+          <span class="nav-icon">🍔</span>
+          <span class="nav-text">المنتجات</span>
+          <span class="nav-arrow">‹</span>
+        </button>
+
+        <button class="nav-button" data-view="categories">
+          <span class="nav-icon">▦</span>
+          <span class="nav-text">الأقسام</span>
+          <span class="nav-arrow">‹</span>
+        </button>
+
+        <div class="sidebar-divider"></div>
+
+        <span class="sidebar-label">إدارة المطعم</span>
+
+        <button class="nav-button" data-view="settings">
+          <span class="nav-icon">⚙</span>
+          <span class="nav-text">إعدادات المطعم</span>
+          <span class="nav-arrow">‹</span>
+        </button>
+
+      </nav>
+
+      <div class="sidebar-footer">
+
+        <div class="sidebar-footer-icon">✦</div>
+
+        <div>
+          <strong>مولانا برغر</strong>
+          <span>لوحة الإدارة</span>
+        </div>
+
+      </div>
+
     </aside>
+
+
+    <!-- MAIN CONTENT -->
+
     <main class="admin-main">
+
+      <!-- GLOBAL MESSAGE -->
+
       <div id="globalMessage" class="global-message" role="status"></div>
+
+
+      <!-- =========================
+                 PRODUCTS VIEW
+            ========================== -->
+
       <section id="view-products" class="admin-view active">
-        <div class="section-heading"><div><h1>المنتجات</h1><p>إضافة المنتجات وتعديل الأسعار والصور وترتيب الظهور</p></div><button id="newProductButton">+ إضافة منتج</button></div>
-        <div class="stats-row"><article><span>إجمالي المنتجات</span><strong id="productsCount">0</strong></article><article><span>المنتجات الظاهرة</span><strong id="activeProductsCount">0</strong></article><article><span>الأقسام</span><strong id="categoriesCount">0</strong></article></div>
-        <div class="toolbar"><input id="productSearch" placeholder="ابحث عن منتج..."><select id="productCategoryFilter"><option value="">كل الأقسام</option></select></div>
-        <div class="table-wrap"><table><thead><tr><th>المنتج</th><th>القسم</th><th>السعر</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody id="productsTable"><tr><td colspan="5">جارٍ التحميل...</td></tr></tbody></table></div>
-        <form id="productForm" class="editor-card hidden">
-          <div class="editor-heading"><h2 id="productFormTitle">إضافة منتج</h2><button type="button" class="button-light" id="cancelProductEdit">إغلاق</button></div>
-          <input type="hidden" id="productOriginalId">
-          <div class="form-grid">
-            <label>معرّف المنتج (إنجليزي)<input id="productId" required pattern="[A-Za-z0-9_-]{2,80}"></label>
-            <label>اسم المنتج<input id="productName" required></label>
-            <label>الاسم الإنجليزي<input id="productEnglishName"></label>
-            <label>القسم<select id="productCategory" required></select></label>
-            <label>السعر<input id="productPrice" type="number" min="0" step="0.01" required></label>
-            <label>مسار الصورة<input id="productImage" placeholder="images/burgers/item.png"></label>
-            <label class="wide">الوصف<textarea id="productDescription" rows="2"></textarea></label>
-            <label>شارة المنتج<input id="productBadge" placeholder="الأكثر طلباً"></label>
-            <label>ترتيب العرض<input id="productSort" type="number" value="0"></label>
-            <label class="check-label"><input id="productFeatured" type="checkbox"> منتج مميز</label>
-            <label class="check-label"><input id="productNew" type="checkbox"> جديد</label>
-            <label class="check-label"><input id="productActive" type="checkbox" checked> ظاهر في المنيو</label>
+
+        <div class="page-intro">
+
+          <div class="page-breadcrumb">
+            <span>لوحة التحكم</span>
+            <span class="breadcrumb-separator">/</span>
+            <span>المنتجات</span>
           </div>
-          <button type="submit" id="saveProductButton">حفظ المنتج</button>
+
+          <div class="section-heading">
+
+            <div>
+              <h1>إدارة المنتجات</h1>
+              <p>تحكم بقائمة الطعام، الأسعار، الصور وتوفر المنتجات.</p>
+            </div>
+
+            <button id="newProductButton" class="primary-action">
+              <span class="action-plus">+</span>
+              إضافة منتج جديد
+            </button>
+
+          </div>
+
+        </div>
+
+
+        <!-- STATISTICS -->
+
+        <div class="stats-row">
+
+          <article class="stat-card stat-products">
+
+            <div class="stat-top">
+              <div class="stat-icon">🍔</div>
+              <span class="stat-caption">إجمالي المنتجات</span>
+            </div>
+
+            <strong id="productsCount">0</strong>
+
+            <span class="stat-description">جميع المنتجات المسجلة</span>
+
+          </article>
+
+
+          <article class="stat-card stat-active">
+
+            <div class="stat-top">
+              <div class="stat-icon">✓</div>
+              <span class="stat-caption">المنتجات الظاهرة</span>
+            </div>
+
+            <strong id="activeProductsCount">0</strong>
+
+            <span class="stat-description">المنتجات المعروضة في المنيو</span>
+
+          </article>
+
+
+          <article class="stat-card stat-categories">
+
+            <div class="stat-top">
+              <div class="stat-icon">▦</div>
+              <span class="stat-caption">الأقسام</span>
+            </div>
+
+            <strong id="categoriesCount">0</strong>
+
+            <span class="stat-description">أقسام قائمة الطعام</span>
+
+          </article>
+
+        </div>
+
+
+        <!-- PRODUCTS TABLE -->
+
+        <div class="content-card">
+
+          <div class="content-card-header">
+
+            <div>
+              <h2>قائمة المنتجات</h2>
+              <p>عرض وإدارة المنتجات المسجلة في المطعم</p>
+            </div>
+
+            <div class="table-header-badge">
+              إدارة المنيو
+            </div>
+
+          </div>
+
+
+          <div class="toolbar">
+
+            <div class="search-box">
+              <span class="search-icon">⌕</span>
+              <input id="productSearch" type="search" placeholder="ابحث عن اسم المنتج..." aria-label="البحث عن منتج">
+            </div>
+
+            <div class="filter-box">
+
+              <span>تصفية حسب القسم</span>
+
+              <select id="productCategoryFilter">
+                <option value="">كل الأقسام</option>
+              </select>
+
+            </div>
+
+          </div>
+
+
+          <div class="table-wrap">
+
+            <table>
+
+              <thead>
+                <tr>
+                  <th>المنتج</th>
+                  <th>القسم</th>
+                  <th>السعر</th>
+                  <th>الحالة</th>
+                  <th>الإجراءات</th>
+                </tr>
+              </thead>
+
+              <tbody id="productsTable">
+                <tr>
+                  <td colspan="5">جارٍ التحميل...</td>
+                </tr>
+              </tbody>
+
+            </table>
+
+          </div>
+
+        </div>
+
+
+        <!-- PRODUCT EDITOR -->
+
+        <form id="productForm" class="editor-card hidden">
+
+          <div class="editor-heading">
+
+            <div>
+              <span class="editor-eyebrow">إدارة المنيو</span>
+              <h2 id="productFormTitle">إضافة منتج</h2>
+              <p>أدخل بيانات المنتج وتفاصيل عرضه في المنيو.</p>
+            </div>
+
+          <button type="button" class="button-light editor-cancel-secondary"
+            onclick="document.getElementById('cancelProductEdit').click()">
+            إلغاء
+          </button>
+
+          </div>
+
+
+          <input type="hidden" id="productOriginalId">
+
+
+          <div class="form-section-title">
+            <span>01</span>
+            المعلومات الأساسية
+          </div>
+
+
+          <div class="form-grid">
+
+            <label>
+              معرّف المنتج (إنجليزي)
+              <input id="productId" required pattern="[A-Za-z0-9_-]{2,80}" placeholder="classic-burger">
+            </label>
+
+            <label>
+              اسم المنتج
+              <input id="productName" required placeholder="مثال: برغر كلاسيك">
+            </label>
+
+            <label>
+              الاسم الإنجليزي
+              <input id="productEnglishName" placeholder="Classic Burger">
+            </label>
+
+            <label>
+              القسم
+              <select id="productCategory" required></select>
+            </label>
+
+            <label>
+              السعر
+              <input id="productPrice" type="number" min="0" step="0.01" required placeholder="0.00">
+            </label>
+
+            <label>
+              مسار الصورة
+              <input id="productImage" placeholder="images/burgers/item.png">
+            </label>
+
+            <label class="wide">
+              وصف المنتج
+              <textarea id="productDescription" rows="3" placeholder="اكتب وصفاً جذاباً للمنتج..."></textarea>
+            </label>
+
+          </div>
+
+
+          <div class="form-section-title">
+            <span>02</span>
+            إعدادات العرض
+          </div>
+
+
+          <div class="form-grid">
+
+            <label>
+              شارة المنتج
+              <input id="productBadge" placeholder="الأكثر طلباً">
+            </label>
+
+            <label>
+              ترتيب العرض
+              <input id="productSort" type="number" value="0">
+            </label>
+
+          </div>
+
+
+          <div class="form-section-title">
+            <span>03</span>
+            حالة المنتج
+          </div>
+
+
+          <div class="product-options">
+
+            <label class="check-label">
+              <input id="productFeatured" type="checkbox">
+              <span>منتج مميز</span>
+            </label>
+
+            <label class="check-label">
+              <input id="productNew" type="checkbox">
+              <span>منتج جديد</span>
+            </label>
+
+            <label class="check-label">
+              <input id="productActive" type="checkbox" checked>
+              <span>ظاهر في المنيو</span>
+            </label>
+
+          </div>
+
+
+          <div class="editor-actions">
+            <button type="submit" id="saveProductButton">
+              حفظ المنتج
+            </button>
+            <button type="button" id="cancelProductEdit" class="button-light editor-cancel-secondary">
+              إلغاء
+            </button>
+          </div>
+
         </form>
+
       </section>
+
+
+      <!-- =========================
+                 CATEGORIES VIEW
+            ========================== -->
 
       <section id="view-categories" class="admin-view">
-        <div class="section-heading"><div><h1>الأقسام</h1><p>إدارة أقسام المنيو وترتيبها</p></div></div>
-        <form id="categoryForm" class="editor-card"><h2 id="categoryFormTitle">إضافة قسم</h2><input type="hidden" id="categoryOriginalId"><div class="form-grid"><label>المعرّف الإنجليزي<input id="categoryId" required pattern="[A-Za-z0-9_-]{2,80}"></label><label>اسم القسم<input id="categoryName" required></label><label>الاسم الإنجليزي<input id="categoryEnglishName"></label><label>ترتيب العرض<input id="categorySort" type="number" value="0"></label><label class="check-label"><input id="categoryActive" type="checkbox" checked> قسم ظاهر</label></div><div class="button-row"><button type="submit">حفظ القسم</button><button type="button" id="cancelCategoryEdit" class="button-light hidden">إلغاء التعديل</button></div></form>
-        <div class="table-wrap"><table><thead><tr><th>القسم</th><th>المعرّف</th><th>الترتيب</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody id="categoriesTable"></tbody></table></div>
+
+        <div class="page-intro">
+
+          <div class="page-breadcrumb">
+            <span>لوحة التحكم</span>
+            <span class="breadcrumb-separator">/</span>
+            <span>الأقسام</span>
+          </div>
+
+          <div class="section-heading">
+
+            <div>
+              <h1>إدارة الأقسام</h1>
+              <p>نظم أقسام قائمة الطعام وتحكم بترتيب ظهورها.</p>
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- CATEGORY FORM -->
+
+        <form id="categoryForm" class="editor-card">
+
+          <div class="editor-heading">
+
+            <div>
+              <span class="editor-eyebrow">إعدادات المنيو</span>
+              <h2 id="categoryFormTitle">إضافة قسم جديد</h2>
+              <p>أضف قسماً جديداً أو عدّل بيانات قسم موجود.</p>
+            </div>
+
+          </div>
+
+
+          <input type="hidden" id="categoryOriginalId">
+
+
+          <div class="form-grid">
+
+            <label>
+              المعرّف الإنجليزي
+              <input id="categoryId" required pattern="[A-Za-z0-9_-]{2,80}" placeholder="burgers">
+            </label>
+
+            <label>
+              اسم القسم
+              <input id="categoryName" required placeholder="البرغر">
+            </label>
+
+            <label>
+              الاسم الإنجليزي
+              <input id="categoryEnglishName" placeholder="Burgers">
+            </label>
+
+            <label>
+              ترتيب العرض
+              <input id="categorySort" type="number" value="0">
+            </label>
+
+            <label class="check-label">
+              <input id="categoryActive" type="checkbox" checked>
+              <span>قسم ظاهر في المنيو</span>
+            </label>
+
+          </div>
+
+
+          <div class="button-row">
+
+            <button type="submit">
+              حفظ القسم
+            </button>
+
+            <button type="button" id="cancelCategoryEdit" class="button-light hidden">
+              إلغاء التعديل
+            </button>
+
+          </div>
+
+        </form>
+
+
+        <!-- CATEGORIES TABLE -->
+
+        <div class="content-card">
+
+          <div class="content-card-header">
+
+            <div>
+              <h2>الأقسام المسجلة</h2>
+              <p>عرض الأقسام وإدارة ترتيبها وحالتها.</p>
+            </div>
+
+          </div>
+
+
+          <div class="table-wrap">
+
+            <table>
+
+              <thead>
+                <tr>
+                  <th>القسم</th>
+                  <th>المعرّف</th>
+                  <th>الترتيب</th>
+                  <th>الحالة</th>
+                  <th>الإجراءات</th>
+                </tr>
+              </thead>
+
+              <tbody id="categoriesTable"></tbody>
+
+            </table>
+
+          </div>
+
+        </div>
+
       </section>
 
+
+      <!-- =========================
+                 SETTINGS VIEW
+            ========================== -->
+
       <section id="view-settings" class="admin-view">
-        <div class="section-heading"><div><h1>إعدادات المطعم</h1><p>تغيير بيانات المطعم والألوان وأرقام التواصل والتوصيل</p></div></div>
-        <form id="settingsForm" class="editor-card">
-          <div class="form-grid">
-            <label>اسم المطعم بالعربية<input id="settingName" required></label><label>اسم المطعم بالإنجليزية<input id="settingEnglishName"></label>
-            <label>عبارة قصيرة<input id="settingTagline"></label><label>عنوان الصفحة<input id="settingPageTitle"></label>
-            <label>اللون الأساسي<input id="settingPrimaryColor" type="color"></label><label>العملة<input id="settingCurrency"></label>
-            <label>مسار الشعار<input id="settingLogo"></label><label>مسار صورة الواجهة<input id="settingHeroImage"></label>
-            <label>واتساب الطلبات (أرقام دولية فقط)<input id="settingWhatsapp"></label><label>واتساب وضع علي بابا<input id="settingAlibabaWhatsapp"></label>
-            <label>واتساب التوصيل في التذييل<input id="settingFooterDeliveryWhatsapp"></label><label>واتساب الإدارة في التذييل<input id="settingFooterAdminWhatsapp"></label>
-            <label>خط العرض لموقع المطعم<input id="settingLatitude" type="number" step="any"></label><label>خط الطول لموقع المطعم<input id="settingLongitude" type="number" step="any"></label>
-            <label>سعر التوصيل لكل كيلومتر<input id="settingPricePerKm" type="number" min="0" step="any"></label><label>Google Analytics ID<input id="settingGoogleAnalyticsId"></label>
-            <label class="wide">وصف الصفحة<textarea id="settingDescription" rows="2"></textarea></label>
+
+        <div class="page-intro">
+
+          <div class="page-breadcrumb">
+            <span>لوحة التحكم</span>
+            <span class="breadcrumb-separator">/</span>
+            <span>إعدادات المطعم</span>
           </div>
-          <button type="submit">حفظ الإعدادات</button>
+
+          <div class="section-heading">
+
+            <div>
+              <h1>إعدادات المطعم</h1>
+              <p>إدارة معلومات المطعم والهوية البصرية والتواصل والتوصيل.</p>
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <form id="settingsForm" class="editor-card">
+
+          <!-- BASIC INFORMATION -->
+
+          <div class="settings-section">
+
+            <div class="editor-heading">
+
+              <div>
+                <span class="editor-eyebrow">المعلومات العامة</span>
+                <h2>بيانات المطعم</h2>
+                <p>المعلومات الأساسية التي تظهر لزوار المنيو.</p>
+              </div>
+
+              <div class="settings-section-icon">🏪</div>
+
+            </div>
+
+
+            <div class="form-grid">
+
+              <label>
+                اسم المطعم بالعربية
+                <input id="settingName" required>
+              </label>
+
+              <label>
+                اسم المطعم بالإنجليزية
+                <input id="settingEnglishName">
+              </label>
+
+              <label>
+                عبارة قصيرة
+                <input id="settingTagline">
+              </label>
+
+              <label>
+                عنوان الصفحة
+                <input id="settingPageTitle">
+              </label>
+
+              <label class="wide">
+                وصف الصفحة
+                <textarea id="settingDescription" rows="3"></textarea>
+              </label>
+
+            </div>
+
+          </div>
+
+
+          <div class="settings-divider"></div>
+
+
+          <!-- VISUAL IDENTITY -->
+
+          <div class="settings-section">
+
+            <div class="editor-heading">
+
+              <div>
+                <span class="editor-eyebrow">التصميم والهوية</span>
+                <h2>الهوية البصرية</h2>
+                <p>تخصيص ألوان المطعم وصوره وشعاره.</p>
+              </div>
+
+              <div class="settings-section-icon">🎨</div>
+
+            </div>
+
+
+            <div class="form-grid">
+
+              <label>
+                اللون الأساسي
+                <input id="settingPrimaryColor" type="color">
+              </label>
+
+              <label>
+                العملة
+                <input id="settingCurrency">
+              </label>
+
+              <label>
+                مسار الشعار
+                <input id="settingLogo">
+              </label>
+
+              <label>
+                مسار صورة الواجهة
+                <input id="settingHeroImage">
+              </label>
+
+            </div>
+
+          </div>
+
+
+          <div class="settings-divider"></div>
+
+
+          <!-- CONTACT INFORMATION -->
+
+          <div class="settings-section">
+
+            <div class="editor-heading">
+
+              <div>
+                <span class="editor-eyebrow">التواصل</span>
+                <h2>أرقام التواصل وواتساب</h2>
+                <p>إدارة أرقام التواصل المستخدمة في الطلبات والتذييل.</p>
+              </div>
+
+              <div class="settings-section-icon">📱</div>
+
+            </div>
+
+
+            <div class="form-grid">
+
+              <label>
+                واتساب الطلبات (أرقام دولية فقط)
+                <input id="settingWhatsapp">
+              </label>
+
+              <label>
+                واتساب وضع علي بابا
+                <input id="settingAlibabaWhatsapp">
+              </label>
+
+              <label>
+                واتساب التوصيل في التذييل
+                <input id="settingFooterDeliveryWhatsapp">
+              </label>
+
+              <label>
+                واتساب الإدارة في التذييل
+                <input id="settingFooterAdminWhatsapp">
+              </label>
+
+            </div>
+
+          </div>
+
+
+          <div class="settings-divider"></div>
+
+
+          <!-- DELIVERY SETTINGS -->
+
+          <div class="settings-section">
+
+            <div class="editor-heading">
+
+              <div>
+                <span class="editor-eyebrow">الموقع والتوصيل</span>
+                <h2>إعدادات الموقع والتوصيل</h2>
+                <p>تحديد موقع المطعم وتكلفة التوصيل.</p>
+              </div>
+
+              <div class="settings-section-icon">📍</div>
+
+            </div>
+
+
+            <div class="form-grid">
+
+              <label>
+                خط العرض لموقع المطعم
+                <input id="settingLatitude" type="number" step="any">
+              </label>
+
+              <label>
+                خط الطول لموقع المطعم
+                <input id="settingLongitude" type="number" step="any">
+              </label>
+
+              <label>
+                سعر التوصيل لكل كيلومتر
+                <input id="settingPricePerKm" type="number" min="0" step="any">
+              </label>
+
+              <label>
+                Google Analytics ID
+                <input id="settingGoogleAnalyticsId">
+              </label>
+
+            </div>
+
+          </div>
+
+
+          <!-- SAVE SETTINGS -->
+
+          <div class="settings-save-area">
+
+            <div>
+              <strong>حفظ إعدادات المطعم</strong>
+              <span>تأكد من مراجعة البيانات قبل الحفظ.</span>
+            </div>
+
+            <button type="submit">
+              حفظ جميع الإعدادات
+            </button>
+
+          </div>
+
         </form>
-        <p class="hint">تغيير الشعار أو صور المنتجات يتطلب رفع الصورة إلى مجلد images ثم كتابة مسارها هنا أو في المنتج. رفع الصور مباشرة من لوحة الإدارة غير مفعّل في هذه النسخة.</p>
+
+
+        <p class="hint">
+          تغيير الشعار أو صور المنتجات يتطلب رفع الصورة إلى مجلد images
+          ثم كتابة مسارها هنا أو في المنتج.
+          رفع الصور مباشرة من لوحة الإدارة غير مفعّل في هذه النسخة.
+        </p>
+
       </section>
+
     </main>
+
   </div>
+
+
+  <!-- JAVASCRIPT -->
+
   <script src="dashboard.js"></script>
-</body></html>
+
+</body>
+
+</html>
