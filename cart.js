@@ -269,7 +269,7 @@ function applyModeUI() {
                         <p style="font-size: 1.05rem; color: #555; margin-bottom: 20px; line-height: 1.6;">
                             عروض وتخفيضات العائلة الكبرى متوفرة حصرياً عند الطلب عبر  التوصيل الخارجي.
                         </p>
-                        <a href="https://alibabada.netlify.app" style="display: inline-flex; align-items: center; gap: 8px; background: #ff5722; color: #fff; padding: 12px 24px; border-radius: 30px; font-weight: bold; text-decoration: none; font-size: 1rem; box-shadow: 0 4px 12px rgba(255,87,34,0.3); transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+                        <a href="https://restaurant-menu-system.jamillameess.workers.dev/?source=alibaba" style="display: inline-flex; align-items: center; gap: 8px; background: #ff5722; color: #fff; padding: 12px 24px; border-radius: 30px; font-weight: bold; text-decoration: none; font-size: 1rem; box-shadow: 0 4px 12px rgba(255,87,34,0.3); transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
                             <span>🚀</span> الانتقال لقسم التوصيل وعرض العروض الخاصة
                         </a>
                     </div>

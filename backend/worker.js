@@ -555,6 +555,17 @@ export default {
     }
 
     // الملفات الثابتة: المنيو ولوحة الإدارة والصور
-    return env.ASSETS.fetch(request);
+    // الملفات الثابتة: المنيو ولوحة الإدارة والصور
+if (
+  !env.ASSETS ||
+  typeof env.ASSETS.fetch !== "function"
+) {
+  return fail(
+    "خدمة الملفات الثابتة غير متاحة في بيئة Worker الحالية.",
+    503
+  );
+}
+
+return env.ASSETS.fetch(request);
   }
 };
