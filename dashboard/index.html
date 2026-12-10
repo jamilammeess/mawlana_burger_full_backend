@@ -18,21 +18,17 @@
 
 <body class="admin-page">
 
-  <!-- =========================
-         TOP HEADER
-    ========================== -->
+  <!-- TOP HEADER -->
 
   <header class="admin-topbar">
 
     <div class="brand-area">
-
       <div class="brand-icon">🍔</div>
 
       <div class="brand-info">
         <strong>مولانا برغر</strong>
         <span>نظام إدارة المطعم</span>
       </div>
-
     </div>
 
     <div class="top-actions">
@@ -57,9 +53,7 @@
   </header>
 
 
-  <!-- =========================
-         ADMIN LAYOUT
-    ========================== -->
+  <!-- ADMIN LAYOUT -->
 
   <div class="admin-layout">
 
@@ -115,14 +109,10 @@
 
     <main class="admin-main">
 
-      <!-- GLOBAL MESSAGE -->
-
       <div id="globalMessage" class="global-message" role="status"></div>
 
 
-      <!-- =========================
-                 PRODUCTS VIEW
-            ========================== -->
+      <!-- PRODUCTS VIEW -->
 
       <section id="view-products" class="admin-view active">
 
@@ -221,6 +211,7 @@
 
             <div class="search-box">
               <span class="search-icon">⌕</span>
+
               <input id="productSearch" type="search" placeholder="ابحث عن اسم المنتج..." aria-label="البحث عن منتج">
             </div>
 
@@ -276,10 +267,10 @@
               <p>أدخل بيانات المنتج وتفاصيل عرضه في المنيو.</p>
             </div>
 
-          <button type="button" class="button-light editor-cancel-secondary"
-            onclick="document.getElementById('cancelProductEdit').click()">
-            إلغاء
-          </button>
+            <button type="button" class="button-light editor-cancel-secondary"
+              onclick="document.getElementById('cancelProductEdit').click()">
+              إلغاء
+            </button>
 
           </div>
 
@@ -320,10 +311,38 @@
               <input id="productPrice" type="number" min="0" step="0.01" required placeholder="0.00">
             </label>
 
-            <label>
-              مسار الصورة
-              <input id="productImage" placeholder="images/burgers/item.png">
+
+            <!-- PRODUCT IMAGE UPLOAD -->
+
+            <label class="wide">
+              صورة المنتج
+
+              <input id="productImageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+
+              <input type="hidden" id="productImage" value="">
+
+              <small>
+                اختر صورة من جهازك. الأنواع المدعومة JPG وPNG وWebP وGIF.
+                الحد الأقصى 5 MB.
+              </small>
+
+              <div style="margin-top: 12px;">
+                <img id="productImagePreview" alt="معاينة صورة المنتج" style="
+                    display: none;
+                    max-width: 180px;
+                    max-height: 140px;
+                    object-fit: contain;
+                    border-radius: 12px;
+                    border: 1px solid #ddd;
+                    padding: 5px;
+                  ">
+              </div>
+
+              <small id="productImageStatus" role="status" aria-live="polite"
+                style="display: block; margin-top: 8px;"></small>
+
             </label>
+
 
             <label class="wide">
               وصف المنتج
@@ -381,12 +400,15 @@
 
 
           <div class="editor-actions">
+
             <button type="submit" id="saveProductButton">
               حفظ المنتج
             </button>
+
             <button type="button" id="cancelProductEdit" class="button-light editor-cancel-secondary">
               إلغاء
             </button>
+
           </div>
 
         </form>
@@ -394,9 +416,7 @@
       </section>
 
 
-      <!-- =========================
-                 CATEGORIES VIEW
-            ========================== -->
+      <!-- CATEGORIES VIEW -->
 
       <section id="view-categories" class="admin-view">
 
@@ -522,9 +542,7 @@
       </section>
 
 
-      <!-- =========================
-                 SETTINGS VIEW
-            ========================== -->
+      <!-- SETTINGS VIEW -->
 
       <section id="view-settings" class="admin-view">
 
@@ -759,9 +777,9 @@
 
 
         <p class="hint">
-          تغيير الشعار أو صور المنتجات يتطلب رفع الصورة إلى مجلد images
-          ثم كتابة مسارها هنا أو في المنتج.
-          رفع الصور مباشرة من لوحة الإدارة غير مفعّل في هذه النسخة.
+          صور المنتجات تُرفع مباشرة من لوحة الإدارة إلى مستودع GitHub،
+          ثم تُحفظ مساراتها في قاعدة البيانات.
+          أما الشعار وصورة الواجهة فما زالا يُداران عبر مسارات الملفات الحالية.
         </p>
 
       </section>

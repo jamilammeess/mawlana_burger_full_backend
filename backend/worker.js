@@ -1,4 +1,3 @@
-
 import {
   handleLogin,
   handleLogout,
@@ -25,6 +24,16 @@ import {
   getPublicSettings
 } from "./settings.js";
 
+/* =========================================================
+   GENERAL CONFIGURATION
+   ========================================================= */
+
+const GITHUB_OWNER = "jamilammeess";
+const GITHUB_REPO = "mawlana_burger_full_backend";
+const GITHUB_BRANCH = "main";
+
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
     status,
@@ -45,6 +54,271 @@ const readBody = async request => {
   }
 };
 
+/* =========================================================
+   IMAGE VALIDATION
+   ========================================================= */
+
+function detectImageType(bytes) {
+  // JPEG
+  if (
+    bytes.length >= 3 &&
+    bytes[0] === 0xFF &&
+    bytes[1] === 0xD8 &&
+    bytes[2] === 0xFF
+  ) {
+    return {
+      mime: "image/jpeg",
+      extension: "jpg"
+    };
+  }
+
+  // PNG
+  if (
+    bytes.length >= 8 &&
+    bytes[0] === 0x89 &&
+    bytes[1] === 0x50 &&
+    bytes[2] === 0x4E &&
+    bytes[3] === 0x47 &&
+    bytes[4] === 0x0D &&
+    bytes[5] === 0x0A &&
+    bytes[6] === 0x1A &&
+    bytes[7] === 0x0A
+  ) {
+    return {
+      mime: "image/png",
+      extension: "png"
+    };
+  }
+
+  // GIF
+  if (
+    bytes.length >= 6 &&
+    String.fromCharCode(...bytes.slice(0, 6))
+      .match(/^GIF8[79]a$/)
+  ) {
+    return {
+      mime: "image/gif",
+      extension: "gif"
+    };
+  }
+
+  // WEBP
+  if (
+    bytes.length >= 12 &&
+    String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" &&
+    String.fromCharCode(...bytes.slice(8, 12)) === "WEBP"
+  ) {
+    return {
+      mime: "image/webp",
+      extension: "webp"
+    };
+  }
+
+  return null;
+}
+
+/* =========================================================
+   BASE64 CONVERSION
+   ========================================================= */
+
+function bytesToBase64(bytes) {
+  let result = "";
+
+  // حجم القطعة من مضاعفات 3 لتجنب كسر Base64
+  const chunkSize = 24576;
+
+  for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+    const chunk = bytes.subarray(
+      offset,
+      Math.min(offset + chunkSize, bytes.length)
+    );
+
+    result += btoa(String.fromCharCode(...chunk));
+  }
+
+  return result;
+}
+
+/* =========================================================
+   GITHUB IMAGE UPLOAD
+   ========================================================= */
+
+async function uploadImageToGitHub(file, env) {
+  if (!env.GITHUB_TOKEN) {
+    throw Object.assign(
+      new Error("لم يتم إعداد GITHUB_TOKEN في Cloudflare."),
+      { status: 503 }
+    );
+  }
+
+  if (!file || typeof file.arrayBuffer !== "function") {
+    throw Object.assign(
+      new Error("لم يتم اختيار صورة صالحة."),
+      { status: 400 }
+    );
+  }
+
+  if (file.size <= 0) {
+    throw Object.assign(
+      new Error("ملف الصورة فارغ."),
+      { status: 400 }
+    );
+  }
+
+  if (file.size > MAX_IMAGE_SIZE) {
+    throw Object.assign(
+      new Error("حجم الصورة يتجاوز الحد المسموح وهو 5 MB."),
+      { status: 413 }
+    );
+  }
+
+  const buffer = await file.arrayBuffer();
+  const bytes = new Uint8Array(buffer);
+
+  const detected = detectImageType(bytes);
+
+  if (!detected) {
+    throw Object.assign(
+      new Error("نوع الصورة غير مدعوم أو أن الملف غير صالح."),
+      { status: 415 }
+    );
+  }
+
+  const declaredType = String(file.type || "").toLowerCase();
+
+  if (
+    declaredType &&
+    declaredType !== detected.mime &&
+    !(
+      declaredType === "image/jpg" &&
+      detected.mime === "image/jpeg"
+    )
+  ) {
+    throw Object.assign(
+      new Error("امتداد الصورة لا يتوافق مع محتواها."),
+      { status: 415 }
+    );
+  }
+
+  const filename =
+    `${crypto.randomUUID()}.${detected.extension}`;
+
+  const imagePath = `images/products/${filename}`;
+
+  const base64Content = bytesToBase64(bytes);
+
+  const githubUrl =
+    `https://api.github.com/repos/` +
+    `${GITHUB_OWNER}/${GITHUB_REPO}/contents/` +
+    imagePath
+      .split("/")
+      .map(encodeURIComponent)
+      .join("/");
+
+  const githubResponse = await fetch(githubUrl, {
+    method: "PUT",
+
+    headers: {
+      "Authorization": `Bearer ${env.GITHUB_TOKEN}`,
+      "Accept": "application/vnd.github+json",
+      "Content-Type": "application/json",
+      "User-Agent": "mawlana-burger-worker",
+      "X-GitHub-Api-Version": "2022-11-28"
+    },
+
+    body: JSON.stringify({
+      message: `Upload product image: ${filename}`,
+      content: base64Content,
+      branch: GITHUB_BRANCH
+    })
+  });
+
+  if (!githubResponse.ok) {
+    let githubError = {};
+
+    try {
+      githubError = await githubResponse.json();
+    } catch {
+      githubError = {};
+    }
+
+    // لا نعيد تفاصيل GitHub أو أي بيانات حساسة للعميل
+    if (
+      githubResponse.status === 401 ||
+      githubResponse.status === 403
+    ) {
+      throw Object.assign(
+        new Error(
+          "رفض GitHub عملية الرفع. تحقق من صلاحية GITHUB_TOKEN وصلاحيات المستودع."
+        ),
+        { status: 502 }
+      );
+    }
+
+    if (githubResponse.status === 404) {
+      throw Object.assign(
+        new Error(
+          "تعذر الوصول إلى المستودع أو الفرع المحدد. تحقق من إعدادات GitHub."
+        ),
+        { status: 502 }
+      );
+    }
+
+    throw Object.assign(
+      new Error(
+        "فشل رفع الصورة إلى GitHub. حاول مرة أخرى."
+      ),
+      { status: 502 }
+    );
+  }
+
+  return {
+    image: imagePath,
+    filename
+  };
+}
+
+/* =========================================================
+   PRODUCT IMAGE UPLOAD ROUTE
+   ========================================================= */
+
+async function handleProductImageUpload(request, env) {
+  let formData;
+
+  try {
+    formData = await request.formData();
+  } catch {
+    return fail("تعذر قراءة ملف الصورة.", 400);
+  }
+
+  const file = formData.get("image");
+
+  if (!file || typeof file.arrayBuffer !== "function") {
+    return fail("لم يتم إرسال ملف الصورة.", 400);
+  }
+
+  try {
+    const result = await uploadImageToGitHub(file, env);
+
+    return json({
+      success: true,
+      image: result.image,
+      filename: result.filename,
+      message: "تم رفع الصورة إلى GitHub بنجاح."
+    }, 201);
+
+  } catch (error) {
+    return fail(
+      error.message || "تعذر رفع الصورة.",
+      error.status || 500
+    );
+  }
+}
+
+/* =========================================================
+   MAIN WORKER
+   ========================================================= */
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -59,8 +333,12 @@ export default {
         return json({
           success: true,
           service: "restaurant-menu-api",
-          database: "connected"
+          database: "connected",
+          imageStorage: env.GITHUB_TOKEN
+            ? "github-configured"
+            : "not-configured"
         });
+
       } catch {
         return json({
           success: false,
@@ -100,14 +378,23 @@ export default {
           categories,
           products
         });
+
       } catch {
-        return fail("تعذر تحميل بيانات المنيو من قاعدة البيانات.", 500);
+        return fail(
+          "تعذر تحميل بيانات المنيو من قاعدة البيانات.",
+          500
+        );
       }
     }
 
     // جميع مسارات الإدارة
     if (path.startsWith("/api/admin/")) {
-      const changesData = ["POST", "PUT", "PATCH", "DELETE"].includes(method);
+      const changesData = [
+        "POST",
+        "PUT",
+        "PATCH",
+        "DELETE"
+      ].includes(method);
 
       const auth = await requireAdmin(request, env, {
         csrf: changesData
@@ -118,6 +405,14 @@ export default {
       }
 
       try {
+        // رفع صور المنتجات إلى GitHub
+        if (
+          path === "/api/admin/uploads/products" &&
+          method === "POST"
+        ) {
+          return await handleProductImageUpload(request, env);
+        }
+
         // المنتجات
         if (path === "/api/admin/products") {
           if (method === "GET") {
